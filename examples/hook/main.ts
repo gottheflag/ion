@@ -9,7 +9,7 @@ import {
 } from "@gottheflag/ion";
 import { html } from "@gottheflag/ion/template";
 import {
-	hok,
+	hook,
 	makeId,
 	type Id,
 	type Name
@@ -152,11 +152,11 @@ export class Hooky extends Component {
 
 		this.hooks.forEach(
 			([ id, name ]) => {
-				if (hok.has(id)) {
+				if (hook.has(id)) {
 					return;
 				}
 
-				hok.for(
+				hook.for(
 					sample.constructor,
 					name,
 					(host: any) => {

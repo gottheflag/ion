@@ -1,4 +1,4 @@
-export { hok } from "./hook.js";
+export { hook } from "./hook.js";
 export { makeId } from "./utils.js";
 export type {
 	HookFn,

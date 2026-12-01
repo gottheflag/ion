@@ -2,7 +2,7 @@ import {
 	collectClassArrays,
 	getOrInitOwn
 } from "../../core/metadata.js";
-import { hok } from "../../hook/hook.js";
+import { hook } from "../../hook/hook.js";
 import type { Component } from "../../core/index.js";
 import { QUERIES } from "./meta.js";
 import {
@@ -65,7 +65,7 @@ export function query(
 	}
 }
 
-hok.after(
+hook.after(
 	"render",
 	(host: Component) => {
 		const queries =
