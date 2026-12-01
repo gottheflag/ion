@@ -37,7 +37,7 @@
 		</div>
 
 		<div class="topbar-actions">
-			<span class="ui-badge ui-info ui-subtle ui-pill ui-dot">0.1.0-beta.2</span>
+			<span class="ui-badge ui-info ui-subtle ui-pill ui-dot">0.1.0-beta.3</span>
 			<a class="ui-btn ui-outline ui-sm" href="../README.md">README</a>
 		</div>
 	</header>
@@ -144,7 +144,7 @@
 
 				<footer class="sidebar-footer">
 					<span class="ui-avatar ui-xs ion-avatar" aria-hidden="true">β</span>
-					<span class="ui-sidebar__label">0.1.0-beta.2</span>
+					<span class="ui-sidebar__label">0.1.0-beta.3</span>
 				</footer>
 			</aside>
 
@@ -851,8 +851,7 @@ initialize() {
 	Plugin
 } from "@gottheflag/ion/plugin";
 
-class MetricsPlugin
-	extends Plugin&lt;Panel&gt; {
+class MetricsPlugin extends Plugin&lt;Panel&gt; {
 	protected afterRender() {
 		console.log(
 			this.host
@@ -860,7 +859,17 @@ class MetricsPlugin
 	}
 }
 
-Panel.use(MetricsPlugin);</code></pre>
+// Every &lt;x-panel&gt;, including ones created later.
+Panel.use(MetricsPlugin);
+
+// One element only, with its own options.
+document
+	.querySelector("x-panel")
+	.use(MetricsPlugin, { verbose: true });</code></pre>
+				<p>A plugin instance lives as long as its element. <code>created()</code> and <code>removed()</code>
+					run on every connection and disconnection, and options and plugin state survive when the element
+					is removed and inserted again. <code>element.unuse()</code> removes a plugin added with
+					<code>element.use()</code>.</p>
 			</section>
 
 			<section id="hooks">
@@ -870,11 +879,11 @@ Panel.use(MetricsPlugin);</code></pre>
 					cross-cutting extensions rather than ordinary component state.</p>
 
 				<pre><code>import {
-	hok
+	hook
 } from "@gottheflag/ion/hook";
 
 const handle =
-	hok.afterFor(
+	hook.afterFor(
 		Panel,
 		"render",
 		host =&gt; {
@@ -971,7 +980,7 @@ handle.off();</code></pre>
 							</tr>
 							<tr>
 								<td><code>@gottheflag/ion/hook</code></td>
-								<td><code>hok</code>, hook utilities and types</td>
+								<td><code>hook</code>, hook utilities and types</td>
 							</tr>
 						</tbody>
 					</table>
