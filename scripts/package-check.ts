@@ -190,7 +190,7 @@ import {
 import { html } from "@gottheflag/ion/template";
 import { once } from "@gottheflag/ion/decorators";
 import { Plugin } from "@gottheflag/ion/plugin";
-import { hok } from "@gottheflag/ion/hook";
+import { hook } from "@gottheflag/ion/hook";
 
 class SmokePlugin extends Plugin {}
 
@@ -220,7 +220,7 @@ export {
 	SmokeComponent,
 	DecoratedSmokeComponent,
 	SmokePlugin,
-	hok,
+	hook,
 	html,
 	once
 };
@@ -231,6 +231,38 @@ export {
 		"pnpm",
 		[
 			"install"
+		],
+		consumerDirectory
+	);
+
+	writeFileSync(
+		join(
+			consumerDirectory,
+			"ssr.mjs"
+		),
+		`
+import { Component, Ion } from "@gottheflag/ion";
+import { html } from "@gottheflag/ion/template";
+import { property } from "@gottheflag/ion/decorators";
+import { Plugin } from "@gottheflag/ion/plugin";
+import { hook } from "@gottheflag/ion/hook";
+
+class SsrPlugin extends Plugin {}
+class SsrComponent extends Component {}
+
+Ion.create(SsrComponent, "ion-smoke-ssr");
+SsrComponent.use(SsrPlugin);
+
+if (typeof html !== "function" || typeof property !== "function" || typeof hook.on !== "function") {
+	throw new Error("missing exports");
+}
+`
+	);
+
+	run(
+		"node",
+		[
+			"ssr.mjs"
 		],
 		consumerDirectory
 	);
@@ -351,6 +383,10 @@ export {
 
 	console.log(
 		"[ION::PACKAGE] plugin installer preserved: true"
+	);
+
+	console.log(
+		"[ION::PACKAGE] import without a DOM: ok"
 	);
 } finally {
 	rmSync(
