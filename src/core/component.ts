@@ -35,13 +35,26 @@ import type {
 import { pluginRuntime } from "./plugin-bridge.js";
 
 /**
+ * `HTMLElement` in the browser; an inert stand-in where it doesn't exist
+ * (server rendering, Node tooling), so importing Ion never throws. Elements
+ * can still only be created where the DOM exists.
+ *
+ * Module-local, but not marked internal: `Component`'s emitted declaration
+ * extends it, so `stripInternal` has to keep it in the `.d.ts`.
+ */
+const ElementBase: typeof HTMLElement =
+	typeof HTMLElement === "undefined"
+		? (function ElementStub() {} as unknown as typeof HTMLElement)
+		: HTMLElement;
+
+/**
  * Base class for components.
  *
  * @remarks
  * This class is not meant to be used directly.
  * Instead, extend this class and use the decorators to define the component.
  */
-export abstract class Component extends HTMLElement implements Events {
+export abstract class Component extends ElementBase implements Events {
 	protected readonly options: ComponentOptions | undefined;
 
 	#form?: FormController;
@@ -357,14 +370,6 @@ export abstract class Component extends HTMLElement implements Events {
 	}
 
 	/**
-	 * List of attributes that should be observed.
-	 *
-	 * @remarks
-	 * Defining this property here isn't important (it can be removed).
-	 */
-	protected observedAttributes: string[] = [];
-
-	/**
 	 * Lifecycle hook called when an attribute is changed.
 	 *
 	 * @param name The name of the attribute that changed.
@@ -567,6 +572,19 @@ export abstract class Component extends HTMLElement implements Events {
 		runHook(this, name, ...args);
 	}
 
+	/**
+	 * Registers a plugin on this component class.
+	 *
+	 * @remarks
+	 * The plugin applies to every element of this class (and its subclasses),
+	 * including elements created later. Elements that are already connected
+	 * receive it immediately. To add a plugin to a single element, use the
+	 * instance method {@link Component.use | element.use()}.
+	 *
+	 * ---
+	 * @example
+	 * Panel.use(MetricsPlugin, { interval: 1000 });
+	 */
 	static use<
 		P extends PluginCtor<any, any>
 	>(
@@ -595,6 +613,69 @@ export abstract class Component extends HTMLElement implements Events {
 		return this;
 	}
 
+	/**
+	 * Adds a plugin to this element only.
+	 *
+	 * @remarks
+	 * Other elements of the same class are not affected. If the element is
+	 * connected, the plugin is created right away; otherwise it is created when
+	 * the element connects. The plugin and its options stay attached when the
+	 * element is removed and inserted again.
+	 *
+	 * ---
+	 * @example
+	 * document.querySelector("my-panel").use(MetricsPlugin, { interval: 500 });
+	 */
+	use<
+		P extends PluginCtor<any, any>
+	>(
+		plugin: P,
+		options?: OptionsOf<P>
+	): this {
+		if (
+			!pluginRuntime().use(
+				this,
+				plugin,
+				options
+			)
+		) {
+			console.warn(
+				`Plugin <${plugin.name}> is already installed on <${this.localName}>.`
+			);
+		}
+
+		return this;
+	}
+
+	/**
+	 * Removes a plugin that was added to this element with
+	 * {@link Component.use | element.use()}.
+	 *
+	 * @remarks
+	 * Plugins registered on the class with `Component.use()` are not removed.
+	 *
+	 * @returns Whether a plugin was removed.
+	 */
+	unuse<
+		P extends PluginCtor<any, any>
+	>(
+		plugin: P
+	): boolean {
+		return pluginRuntime().unuse(
+			this,
+			plugin
+		);
+	}
+
+	/**
+	 * Returns the plugin instance attached to this element.
+	 *
+	 * @remarks
+	 * Works before the element connects, so a plugin can be configured early;
+	 * its `created()` hook still runs when the element connects.
+	 *
+	 * @throws When the plugin is not registered on the class or the element.
+	 */
 	plugin<
 		P extends PluginCtor<any, any>
 	>(
@@ -606,9 +687,13 @@ export abstract class Component extends HTMLElement implements Events {
 		) as PluginApi<P>;
 	}
 
+	/**
+	 * Plugins that apply to this element: the class plugins, then the plugins
+	 * added to this element with `use()`.
+	 */
 	get plugins(): PluginOptions[] {
-		return pluginRuntime().collect(
-			this.constructor
+		return pluginRuntime().list(
+			this
 		) as PluginOptions[];
 	}
 }

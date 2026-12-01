@@ -10,7 +10,8 @@ export type Phase =
 	| "attribute:change"
 	| "adopted"
 	| "event:emit"
-	| "plugin:install";
+	| "plugin:install"
+	| "plugin:uninstall";
 
 export type Stage =
 	| "before"
