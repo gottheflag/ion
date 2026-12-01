@@ -68,21 +68,21 @@ function componentChain(
  * 
  * ---
  * @example
- * hok.before("init", (host) => {
+ * hook.before("init", (host) => {
  *   console.log("before init");
  * });
  * 
- * hok.after("init", (host) => {
+ * hook.after("init", (host) => {
  *   console.log("after init");
  * });
  * 
- * hok.on("before:define", (host) => {
+ * hook.on("before:define", (host) => {
  *   console.log("before define");
  * });
  * 
- * hok.off("my-id");
+ * hook.off("my-id");
  */
-export class hok {
+export class hook {
 	/**
 	 * Creates a new hook with full hook name.
 	 * 

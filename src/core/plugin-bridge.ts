@@ -15,6 +15,21 @@ export type PluginRuntimeBridge = {
 		plugin: unknown
 	): unknown;
 
+	use(
+		host: object,
+		plugin: unknown,
+		options?: unknown
+	): boolean;
+
+	unuse(
+		host: object,
+		plugin: unknown
+	): boolean;
+
+	list(
+		host: object
+	): readonly unknown[];
+
 	collect(
 		ctor: object
 	): readonly unknown[];

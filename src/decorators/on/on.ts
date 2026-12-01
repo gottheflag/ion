@@ -10,7 +10,7 @@ import {
 	install,
 	SESSION_INSTALLED
 } from "./install.js";
-import { hok } from "../../hook/hook.js";
+import { hook } from "../../hook/hook.js";
 
 /**
  * Adds an event listener to the component or a child element.
@@ -65,7 +65,7 @@ export function on<K extends EventName>(
 	}
 }
 
-hok.after(
+hook.after(
 	"create",
 	(host: Component) => {
 		(host as any)[ SESSION_INSTALLED ] =

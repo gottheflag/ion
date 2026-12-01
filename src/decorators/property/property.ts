@@ -1,7 +1,7 @@
 import { getOrInit } from "../../core/collections.js";
 import { syncForm } from "../../core/form.js";
 import { collectClassArrays, getOrInitOwn } from "../../core/metadata.js";
-import { hok } from "../../hook/hook.js";
+import { hook } from "../../hook/hook.js";
 import { toKebabCase } from "../../utils.js";
 import type { DecoratorKey } from "../types.js";
 import { PROPERTY } from "./meta.js";
@@ -60,7 +60,7 @@ export function property(options: Options = {}) {
 	}
 }
 
-hok.before("define", (ctor: any) => {
+hook.before("define", (ctor: any) => {
 	const base = ctor.observedAttributes ?? [];
 
 	Object.defineProperty(ctor, "observedAttributes", {
@@ -74,7 +74,7 @@ hok.before("define", (ctor: any) => {
 	});
 });
 
-hok.before("create", (host: any) => {
+hook.before("create", (host: any) => {
 	const ctor = host.constructor as any;
 	const props = collectClassArrays<Metadata>(ctor, PROPERTY) ?? [];
 	if (!props.length) return;
@@ -156,7 +156,7 @@ hok.before("create", (host: any) => {
 	}
 });
 
-hok.before("attribute:change", (host: any, name: string, _oldValue: string | null, newValue: string | null) => {
+hook.before("attribute:change", (host: any, name: string, _oldValue: string | null, newValue: string | null) => {
 	const ctor = host.constructor as any;
 	const props = collectClassArrays<Metadata>(ctor, PROPERTY) ?? [];
 

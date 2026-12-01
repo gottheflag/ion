@@ -31,7 +31,7 @@ pnpm exec tsc -p playground/tsconfig.json --noEmit
 - nested/array template results
 - DOM reconciliation while filtering/searching
 - a real plugin with create/render/ready/remove hooks
-- per-component `hok.afterFor()` instrumentation
+- per-component `hook.afterFor()` instrumentation
 - disconnect/reconnect from outside the component
 
 The goal is not to become a second demo site. It is a pressure chamber for

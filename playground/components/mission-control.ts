@@ -19,7 +19,7 @@ import {
 } from "../../src/template/index.js";
 
 import {
-	hok
+	hook
 } from "../../src/hook/index.js";
 
 import {
@@ -1276,7 +1276,7 @@ MissionControl.use(
 
 let scopedRenderCount = 0;
 
-hok.afterFor(
+hook.afterFor(
 	MissionControl,
 	"render",
 	host => {

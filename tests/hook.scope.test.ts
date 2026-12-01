@@ -9,7 +9,7 @@ import {
 	Ion
 } from "../src/index.js";
 
-import { hok } from "../src/hook/index.js";
+import { hook } from "../src/hook/index.js";
 import { run as runHook } from "../src/hook/hook.js";
 
 function availableTag(base: string): string {
@@ -30,14 +30,14 @@ test("runs constructor-scoped define hooks for the target component", () => {
 	const after = vi.fn();
 
 	const beforeHandle =
-		hok.beforeFor(
+		hook.beforeFor(
 			DefinedComponent,
 			"define",
 			before
 		);
 
 	const afterHandle =
-		hok.afterFor(
+		hook.afterFor(
 			DefinedComponent,
 			"define",
 			after
@@ -79,7 +79,7 @@ test("runs inherited class-scoped hooks exactly once", async () => {
 		vi.fn();
 
 	const handle =
-		hok.beforeFor(
+		hook.beforeFor(
 			BaseComponent,
 			"create",
 			callback

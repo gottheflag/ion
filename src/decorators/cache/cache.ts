@@ -1,5 +1,5 @@
-import type { DecoratorKey } from "../types";
-import { assertNoArguments } from "./errors";
+import type { DecoratorKey } from "../types.js";
+import { assertNoArguments } from "./errors.js";
 
 /**
  * Caches a property value.

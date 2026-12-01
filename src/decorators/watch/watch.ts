@@ -1,5 +1,5 @@
 import { collectClassArrays, getOrInitOwn } from "../../core/metadata.js";
-import { hok } from "../../hook/hook.js";
+import { hook } from "../../hook/hook.js";
 import { toKebabCase } from "../../utils.js";
 import type { DecoratorKey } from "../types.js";
 import { WATCHERS } from "./meta.js";
@@ -49,7 +49,7 @@ export function watch(attribute: string) {
 	}
 }
 
-hok.before("define", (host: any) => {
+hook.before("define", (host: any) => {
 	const base = host.observedAttributes ?? [];
 	// console.log(base);
 
@@ -67,7 +67,7 @@ hok.before("define", (host: any) => {
 	});
 });
 
-hok.before("attribute:change", (host: any, attribute: string, oldValue: string | null, newValue: string | null) => {
+hook.before("attribute:change", (host: any, attribute: string, oldValue: string | null, newValue: string | null) => {
 	attribute = toKebabCase(attribute);
 
 	const ctor = host.constructor as any;

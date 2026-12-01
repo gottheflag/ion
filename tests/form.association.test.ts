@@ -18,7 +18,7 @@ import {
 } from "../src/decorators/index.js";
 
 import { html } from "../src/template/index.js";
-import { hok } from "../src/hook/index.js";
+import { hook } from "../src/hook/index.js";
 
 function availableTag(
 	base: string
@@ -1905,7 +1905,7 @@ test("formControl is available to before:init hooks", () => {
 	);
 
 	let readable = false;
-	const handle = hok.beforeFor(
+	const handle = hook.beforeFor(
 		HookComponent,
 		"init",
 		host => {

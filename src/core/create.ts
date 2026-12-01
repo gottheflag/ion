@@ -18,6 +18,17 @@ function defineComponent<
 ): T {
 	assertValidTag(name);
 
+	// Without a DOM (server rendering, Node tooling) there is no registry to
+	// define into. Keep the options and return the class so modules that
+	// define components can still be imported.
+	if (typeof customElements === "undefined") {
+		(ctor as any)[OPTIONS_KEY] = options
+			? { ...options, form: options.form === true }
+			: undefined;
+
+		return ctor;
+	}
+
 	const form =
 		options?.form === true;
 

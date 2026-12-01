@@ -4,7 +4,7 @@ A lightweight Web Components engine for building reactive, typed, framework-inde
 
 Ion adds a compact component model on top of Custom Elements and Shadow DOM: rendering, state, properties, lifecycle, events, native form association, plugins, hooks, and DOM helpers—without hiding the platform.
 
-> Status: `0.1.0-beta.2` pre-release.
+> Status: `0.1.0-beta.3` pre-release.
 
 ## Install
 
@@ -181,6 +181,46 @@ Reset behavior is deterministic: on the first connection Ion captures a writable
 
 See the full rules and examples in [`docs/index.html`](docs/index.html#forms).
 
+## Templates
+
+Interpolated values are always data, never markup:
+
+- In element content, values are escaped text. Nested `html` templates and arrays render as content.
+- In attribute values, quoted or unquoted, a value can't end the value or add attributes. `title=${value}` is written as a quoted attribute.
+- Inside a tag (outside a value), only attribute names are accepted, e.g. `<input ${disabled ? "disabled" : ""}>`. Anything else throws a `TypeError`.
+- Templates can only be interpolated as element content.
+
+Form controls follow the template. When a render changes an input's `value` or `checked`, an option's `selected`, or a textarea's text, the live property is updated too, even after the user has edited the control. Renders that don't change those parts leave what the user typed alone.
+
+## Plugins
+
+```ts
+import {
+	Plugin
+} from "@gottheflag/ion/plugin";
+
+class Metrics extends Plugin<Panel, { interval?: number }> {
+	protected override created() { /* element connected */ }
+	protected override removed() { /* element disconnected */ }
+}
+
+// Every <x-panel>, including ones created later:
+Panel.use(Metrics, { interval: 1000 });
+
+// One element only:
+document.querySelector("x-panel")!.use(Metrics, { interval: 250 });
+element.plugin(Metrics); // the instance on this element
+element.unuse(Metrics);  // removes a plugin added with element.use()
+```
+
+A plugin instance lives as long as its element: it is created once, and `created()` / `removed()` run on every connection and disconnection. Options and plugin state survive when an element is removed and inserted again. `element.plugin()` works before the element connects, so a plugin can be configured early.
+
+## Server rendering and Node
+
+Importing Ion, and modules that define components with `Ion.create()`, works where the DOM doesn't exist (server rendering, Node tooling). Definition is skipped there; elements can only be created in a browser.
+
+Ion ships as ES modules only. A second CommonJS copy would give an application two component and plugin registries, so it is intentionally not provided.
+
 ## Browser support
 
 Ion's browser suite runs against Chromium, Firefox, and WebKit. Features that depend on browser APIs still require those APIs to exist; for example, `form: true` requires `attachInternals()` and is rejected at registration when the browser does not provide it.
@@ -234,7 +274,7 @@ import {
 } from "@gottheflag/ion/plugin";
 
 import {
-	hok
+	hook
 } from "@gottheflag/ion/hook";
 ```
 

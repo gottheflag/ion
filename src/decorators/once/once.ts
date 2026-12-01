@@ -1,4 +1,4 @@
-import type { DecoratorKey } from "../types";
+import type { DecoratorKey } from "../types.js";
 
 /**
  * Makes a method execute at most once per instance.

@@ -43,6 +43,32 @@ installPluginRuntime({
 		);
 	},
 
+	use(
+		host,
+		plugin,
+		options
+	) {
+		return Runtime.use(
+			host as Component,
+			plugin as Ctor,
+			options
+		);
+	},
+
+	unuse(
+		host,
+		plugin
+	) {
+		return Runtime.unuse(
+			host as Component,
+			plugin as Ctor
+		);
+	},
+
+	list(host) {
+		return Runtime.list(host as Component);
+	},
+
 	collect(ctor) {
 		return Runtime.collect(ctor);
 	}

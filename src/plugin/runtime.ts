@@ -5,12 +5,9 @@ import type {
 	Options
 } from "./types.js";
 import { keyOf } from "./utils.js";
+import { stateOf } from "./state.js";
 import {
-	clear,
-	stateOf
-} from "./state.js";
-import {
-	hok,
+	hook,
 	run as runHook
 } from "../hook/hook.js";
 
@@ -154,22 +151,105 @@ export class Runtime {
 			const instance of
 				liveOf(ctor)
 		) {
-			runHook(
-				instance,
-				"before:plugin:install",
-				plugin
-			);
-
-			install(instance);
-
-			runHook(
-				instance,
-				"after:plugin:install",
-				plugin
-			);
+			installLate(instance, plugin);
 		}
 
 		return ctor;
+	}
+
+	/**
+	 * Registers a plugin on one element only.
+	 *
+	 * @param host The element.
+	 * @param plugin The plugin constructor.
+	 * @param options The plugin options.
+	 * @returns Whether the plugin was added (`false` if it was already present).
+	 */
+	static use(
+		host: Component,
+		plugin: Ctor,
+		options?: any
+	): boolean {
+		const key =
+			keyOf(plugin);
+
+		const state =
+			stateOf(host);
+
+		if (
+			state.installed.has(key) ||
+			Runtime.collect(host.constructor).some(option => keyOf(option.plugin) === key) ||
+			state.own.some(option => keyOf(option.plugin) === key)
+		) {
+			return false;
+		}
+
+		state.own.push({
+			plugin,
+			options
+		});
+
+		if (state.connected) {
+			installLate(host, plugin);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Remove a plugin that was registered on this element with `use()`.
+	 *
+	 * @returns Whether a plugin was removed.
+	 */
+	static unuse(
+		host: Component,
+		plugin: Ctor
+	): boolean {
+		const key =
+			keyOf(plugin);
+
+		const state =
+			stateOf(host);
+
+		const index =
+			state.own.findIndex(option => keyOf(option.plugin) === key);
+
+		if (index < 0) {
+			return false;
+		}
+
+		state.own.splice(index, 1);
+
+		const at =
+			state.plugins.findIndex(current => keyOf(current.constructor as Ctor) === key);
+
+		if (at >= 0) {
+			const [ instance ] =
+				state.plugins.splice(at, 1);
+
+			state.installed.delete(key);
+
+			if (state.connected) {
+				runHook(host, "before:plugin:uninstall", plugin);
+				(instance as any).removed?.();
+				runHook(host, "after:plugin:uninstall", plugin);
+				requestRender(host);
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Plugins that apply to one element: its class plugins, then its own.
+	 */
+	static list(
+		host: Component
+	): Options[] {
+		return [
+			...Runtime.collect(host.constructor),
+			...stateOf(host).own
+		];
 	}
 
 	/**
@@ -247,7 +327,7 @@ export class Runtime {
 		const key =
 			keyOf(plugin);
 
-		const instance =
+		const find = () =>
 			stateOf(host)
 				.plugins
 				.find(
@@ -259,6 +339,15 @@ export class Runtime {
 					| InstanceType<P>
 					| undefined;
 
+		// Plugins are created lazily, so an element can be configured before it
+		// connects. `created()` still runs on connection.
+		let instance = find();
+
+		if (!instance) {
+			instantiate(host);
+			instance = find();
+		}
+
 		if (!instance) {
 			throw new Error(
 				`Plugin <${plugin.name}> not registered.`
@@ -269,18 +358,19 @@ export class Runtime {
 	}
 }
 
-function install(
+/**
+ * Creates instances for every plugin that applies to the element and isn't
+ * attached yet. Returns the new instances.
+ */
+function instantiate(
 	host: Component
-) {
-	const options =
-		Runtime.collect(
-			host.constructor
-		);
-
+): object[] {
 	const state =
 		stateOf(host);
 
-	for (const option of options) {
+	const created: object[] = [];
+
+	for (const option of Runtime.list(host)) {
 		const key =
 			keyOf(option.plugin);
 
@@ -302,21 +392,78 @@ function install(
 			instance
 		);
 
-		(instance as any)
-			.created?.();
+		created.push(instance);
 	}
+
+	return created;
 }
 
-hok.after(
+/**
+ * Installs a plugin on an element that is already connected: the plugin is
+ * created, receives `created()`, receives `ready()` if the element has already
+ * rendered once, and the element re-renders so render hooks run.
+ */
+function installLate(
+	host: Component,
+	plugin: Ctor
+) {
+	runHook(
+		host,
+		"before:plugin:install",
+		plugin
+	);
+
+	for (const instance of instantiate(host)) {
+		(instance as any).created?.();
+
+		if ((host as any).isReady) {
+			(instance as any).ready?.();
+		}
+	}
+
+	runHook(
+		host,
+		"after:plugin:install",
+		plugin
+	);
+
+	requestRender(host);
+}
+
+function requestRender(
+	host: Component
+) {
+	(host as any).requestRender?.();
+}
+
+/**
+ * Plugin instances live as long as their element. They are created on the
+ * first connection and receive `created()` / `removed()` on every connection
+ * and disconnection, so per-element options and plugin state survive when an
+ * element is removed and inserted again.
+ */
+hook.after(
 	"create",
 	(c) => {
 		Runtime.track(c);
-		install(c);
+
+		const state =
+			stateOf(c);
+
+		state.connected = true;
+
+		instantiate(c);
+
+		state.plugins.forEach(
+			plugin =>
+				(plugin as any)
+					.created?.()
+		);
 	},
 	"plugin:install"
 );
 
-hok.before(
+hook.before(
 	"render",
 	(c) => {
 		stateOf(c)
@@ -330,7 +477,7 @@ hok.before(
 	"plugin:before:render"
 );
 
-hok.after(
+hook.after(
 	"render",
 	(c) => {
 		stateOf(c)
@@ -344,7 +491,7 @@ hok.after(
 	"plugin:after:render"
 );
 
-hok.after(
+hook.after(
 	"ready",
 	(c) => {
 		stateOf(c)
@@ -358,7 +505,7 @@ hok.after(
 	"plugin:after:ready"
 );
 
-hok.before(
+hook.before(
 	"remove",
 	(c) => {
 		Runtime.untrack(c);
@@ -366,21 +513,18 @@ hok.before(
 		const state =
 			stateOf(c);
 
+		state.connected = false;
+
 		state.plugins.forEach(
 			plugin =>
 				(plugin as any)
 					.removed?.()
 		);
-
-		state.plugins.length = 0;
-		state.installed.clear();
-
-		clear(c);
 	},
 	"plugin:before:remove"
 );
 
-hok.after(
+hook.after(
 	"adopted",
 	(
 		c,
@@ -405,7 +549,7 @@ hok.after(
  * Hooked into the `before:attribute:change` hook,
  * so the plugin can deal with attribute changes.
  */
-hok.before(
+hook.before(
 	"attribute:change",
 	(
 		c,
@@ -425,5 +569,5 @@ hok.before(
 						)
 			);
 	},
-	"plugin:after:attribute:change"
+	"plugin:before:attribute:change"
 );

@@ -3,7 +3,7 @@ import {
 	collectClassArrays,
 	getOrInitOwn
 } from "../../core/metadata.js";
-import { hok } from "../../hook/hook.js";
+import { hook } from "../../hook/hook.js";
 import type { DecoratorKey } from "../types.js";
 
 const STATE = Symbol("ion:state");
@@ -39,7 +39,7 @@ export function state(
 	}
 }
 
-hok.after("init", (host: any) => {
+hook.after("init", (host: any) => {
 	const ctor = host.constructor as any;
 	const keys = collectClassArrays<DecoratorKey>(
 		ctor,
