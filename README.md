@@ -4,7 +4,7 @@ A lightweight Web Components engine for building reactive, typed, framework-inde
 
 Ion adds a compact component model on top of Custom Elements and Shadow DOM: rendering, state, properties, lifecycle, events, native form association, plugins, hooks, and DOM helpers—without hiding the platform.
 
-> Status: `0.1.0-beta.3` pre-release.
+> Status: `0.1.0-beta.4` pre-release.
 
 ## Install
 

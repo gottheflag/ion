@@ -110,8 +110,8 @@ importers:
   .:
     dependencies:
       '@gottheflag/lifecycle':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: ^0.3.0
+        version: 0.3.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -350,8 +350,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@gottheflag/lifecycle@0.1.0':
-    resolution: {integrity: sha512-jMGVQ9oUhLGnB1ujNkpnuYKrwCAcJyQGapigMSvzTzjg1DPkzgxgfOGRg+mrcI5r/9+RMug0Mv7SpJtNsksGDA==}
+  '@gottheflag/lifecycle@0.3.0':
+    resolution: {integrity: sha512-mzq5Sl+A25urov3/Bm1rklCk9l8tVcxaM4+5i7g3geWqWHjU7hpb7Tt5Q63VvPUwSq05umqGDqUzmPXkHfzP2Q==}
     engines: {node: '>=18.18.0'}
 
   '@humanfs/core@0.19.2':
@@ -1272,7 +1272,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@gottheflag/lifecycle@0.1.0': {}
+  '@gottheflag/lifecycle@0.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
